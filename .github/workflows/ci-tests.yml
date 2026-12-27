@@ -34,4 +34,12 @@ jobs:
       - name: Unit tests
         # integration tests need a live SonarQube + token and auto-skip
         # without SONAR_TOKEN; exclude them explicitly here.
-        run: python -m pytest tests/ -m "not integration" -v
+        run: python -m pytest tests/ -m "not integration" -v --junitxml=junit-unit.xml
+      - name: Upload test results (JUnit XML)
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: junit-unit-py${{ matrix.python-version }}
+          path: orchestrator/junit-unit.xml
+          if-no-files-found: warn
+          retention-days: 90
